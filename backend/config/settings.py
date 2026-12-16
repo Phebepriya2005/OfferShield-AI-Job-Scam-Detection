@@ -118,6 +118,28 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Password reset links stop working after this many seconds (1 hour)
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
+
+# ---------------------------------------------------------------------------
+# Email
+# In development, emails are printed in the terminal running runserver.
+# For real sending, set EMAIL_BACKEND and the EMAIL_* values in .env.
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() == "true"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "OfferShield <noreply@offershield.local>")
+
+# Base address of the React app, used to build links inside emails
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+
 
 # ---------------------------------------------------------------------------
 # Internationalization
@@ -160,6 +182,7 @@ REST_FRAMEWORK = {
         "anon": "100/hour",
         "user": "1000/hour",
         "analysis": "30/hour",  # used by the analysis endpoints later
+        "password_reset": "5/hour",
     },
 }
 

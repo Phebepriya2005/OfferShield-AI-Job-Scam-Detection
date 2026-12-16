@@ -51,6 +51,11 @@ INSTALLED_APPS = [
     "corsheaders",
     # OfferShield apps
     "accounts",
+    "companies",
+    "analysis",
+    "community",
+    "notifications",
+    "dashboard",
 ]
 
 # Custom user model (must be set before the first migration)

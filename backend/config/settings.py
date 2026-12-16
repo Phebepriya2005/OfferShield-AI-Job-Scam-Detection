@@ -49,8 +49,12 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
-    # OfferShield apps are added here as we create them
+    # OfferShield apps
+    "accounts",
 ]
+
+# Custom user model (must be set before the first migration)
+AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",  # must be first

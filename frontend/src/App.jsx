@@ -1,8 +1,10 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
 import AppLayout from "./layouts/AppLayout";
 import AuthLayout from "./layouts/AuthLayout";
+import PublicLayout from "./layouts/PublicLayout";
 import ForgotPassword from "./pages/ForgotPassword";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import { ComingSoon, DashboardPlaceholder } from "./pages/Placeholders";
@@ -12,8 +14,10 @@ import ResetPassword from "./pages/ResetPassword";
 export default function App() {
   return (
     <Routes>
-      {/* The landing page is built in a later part; for now go to the app */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Landing page: open to everyone */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Landing />} />
+      </Route>
 
       {/* Login and Register: only for people who are logged out */}
       <Route element={<PublicOnlyRoute />}>

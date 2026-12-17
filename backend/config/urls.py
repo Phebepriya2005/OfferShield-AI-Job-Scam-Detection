@@ -1,17 +1,15 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+# Note: uploaded files (report evidence) are NOT served as public static
+# files. They are only available through permission-checked API endpoints.
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
+    path("api/admin/reports/", include("community.admin_urls")),
     path("api/admin/", include("accounts.admin_urls")),
     path("api/analysis/", include("analysis.urls")),
     path("api/saved/", include("analysis.saved_urls")),
     path("api/company/", include("companies.urls")),
+    path("api/reports/", include("community.urls")),
 ]
-
-# Serve uploaded files only while developing locally
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

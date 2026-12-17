@@ -5,6 +5,7 @@ import AuthLayout from "./layouts/AuthLayout";
 import PublicLayout from "./layouts/PublicLayout";
 import AnalysisResult from "./pages/AnalysisResult";
 import AnalyzePosting from "./pages/AnalyzePosting";
+import CompanyChecker from "./pages/CompanyChecker";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import History from "./pages/History";
@@ -13,6 +14,9 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import { ComingSoon } from "./pages/Placeholders";
 import Register from "./pages/Register";
+import ReportDetail from "./pages/ReportDetail";
+import ReportNew from "./pages/ReportNew";
+import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
 
 export default function App() {
@@ -44,21 +48,13 @@ export default function App() {
           <Route path="/analyze" element={<AnalyzePosting />} />
           <Route path="/analysis/:id" element={<AnalysisResult />} />
           <Route path="/history" element={<History />} />
+          <Route path="/company-checker" element={<CompanyChecker />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/reports/new" element={<ReportNew />} />
+          <Route path="/reports/:id" element={<ReportDetail />} />
           <Route
             path="/screenshot"
             element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}
-          />
-          <Route
-            path="/company-checker"
-            element={<ComingSoon title="Company checker" description="Run technical checks on a company website and email domain." />}
-          />
-          <Route
-            path="/reports"
-            element={<ComingSoon title="Community reports" description="Read approved reports from other job seekers, or submit your own." />}
-          />
-          <Route
-            path="/reports/new"
-            element={<ComingSoon title="Report a posting" description="Tell the community about a suspicious opportunity, with optional evidence." />}
           />
           <Route
             path="/resources"

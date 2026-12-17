@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Subquery
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -15,11 +15,12 @@ from .serializers import (
 
 
 def user_analyses(user):
-    """The user's own analyses, each marked with whether it is saved."""
+    """The user's own analyses, each marked with whether (and under which
+    saved-item id) it is saved."""
+    saved = SavedAnalysis.objects.filter(user=user, analysis=OuterRef("pk"))
     return JobAnalysis.objects.filter(user=user).annotate(
-        is_saved=Exists(
-            SavedAnalysis.objects.filter(user=user, analysis=OuterRef("pk"))
-        )
+        is_saved=Exists(saved),
+        saved_id=Subquery(saved.values("pk")[:1]),
     )
 
 

@@ -12,4 +12,5 @@ urlpatterns = [
     path("api/saved/", include("analysis.saved_urls")),
     path("api/company/", include("companies.urls")),
     path("api/reports/", include("community.urls")),
+    path("api/dashboard/", include("dashboard.urls")),
 ]

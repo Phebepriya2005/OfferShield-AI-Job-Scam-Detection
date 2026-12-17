@@ -88,13 +88,18 @@ class AnalysisSummarySerializer(serializers.ModelSerializer):
 
 class AnalysisListSerializer(AnalysisSummarySerializer):
     is_saved = serializers.SerializerMethodField()
+    saved_id = serializers.SerializerMethodField()
 
     class Meta(AnalysisSummarySerializer.Meta):
-        fields = AnalysisSummarySerializer.Meta.fields + ("is_saved",)
+        fields = AnalysisSummarySerializer.Meta.fields + ("is_saved", "saved_id")
         read_only_fields = fields
 
     def get_is_saved(self, obj):
         return bool(getattr(obj, "is_saved", False))
+
+    def get_saved_id(self, obj):
+        # The id of the user's SavedAnalysis row, used to un-save the analysis
+        return getattr(obj, "saved_id", None)
 
 
 class AnalysisDetailSerializer(AnalysisListSerializer):
@@ -132,6 +137,7 @@ class AnalysisDetailSerializer(AnalysisListSerializer):
             "analysis_method",
             "disclaimer",
             "is_saved",
+            "saved_id",
             "created_at",
         )
         read_only_fields = fields

@@ -5,11 +5,13 @@ import AuthLayout from "./layouts/AuthLayout";
 import PublicLayout from "./layouts/PublicLayout";
 import AnalysisResult from "./pages/AnalysisResult";
 import AnalyzePosting from "./pages/AnalyzePosting";
+import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
+import History from "./pages/History";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
-import { ComingSoon, DashboardPlaceholder } from "./pages/Placeholders";
+import { ComingSoon } from "./pages/Placeholders";
 import Register from "./pages/Register";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -38,9 +40,10 @@ export default function App() {
       {/* The app: logged-in users only */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<DashboardPlaceholder />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/analyze" element={<AnalyzePosting />} />
           <Route path="/analysis/:id" element={<AnalysisResult />} />
+          <Route path="/history" element={<History />} />
           <Route
             path="/screenshot"
             element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}
@@ -54,8 +57,8 @@ export default function App() {
             element={<ComingSoon title="Community reports" description="Read approved reports from other job seekers, or submit your own." />}
           />
           <Route
-            path="/history"
-            element={<ComingSoon title="Analysis history" description="Review and revisit your past analyses." />}
+            path="/reports/new"
+            element={<ComingSoon title="Report a posting" description="Tell the community about a suspicious opportunity, with optional evidence." />}
           />
           <Route
             path="/resources"

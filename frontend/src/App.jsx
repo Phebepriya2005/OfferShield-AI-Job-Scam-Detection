@@ -1,21 +1,84 @@
-import { ShieldCheck } from "lucide-react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
+import AppLayout from "./layouts/AppLayout";
+import AuthLayout from "./layouts/AuthLayout";
+import ForgotPassword from "./pages/ForgotPassword";
+import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
+import { ComingSoon, DashboardPlaceholder } from "./pages/Placeholders";
+import Register from "./pages/Register";
+import ResetPassword from "./pages/ResetPassword";
 
-function App() {
+export default function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-navy-950 p-6">
-      <div className="card max-w-md text-center">
-        <ShieldCheck className="mx-auto mb-3 h-12 w-12 text-brand-600" />
-        <h1 className="text-2xl font-bold text-navy-900">OfferShield</h1>
-        <p className="mt-2 text-sm text-navy-500">
-          Find Opportunities. Avoid Scams. Apply with Confidence.
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <button className="btn-primary">Primary</button>
-          <button className="btn-secondary">Secondary</button>
-        </div>
-      </div>
-    </div>
+    <Routes>
+      {/* The landing page is built in a later part; for now go to the app */}
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+      {/* Login and Register: only for people who are logged out */}
+      <Route element={<PublicOnlyRoute />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+      </Route>
+
+      {/* Password reset: open to everyone */}
+      <Route element={<AuthLayout />}>
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
+      </Route>
+
+      {/* The app: logged-in users only */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPlaceholder />} />
+          <Route
+            path="/analyze"
+            element={<ComingSoon title="Analyze a posting" description="Paste a job description and get a heuristic risk assessment with clear warning signs." />}
+          />
+          <Route
+            path="/screenshot"
+            element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}
+          />
+          <Route
+            path="/company-checker"
+            element={<ComingSoon title="Company checker" description="Run technical checks on a company website and email domain." />}
+          />
+          <Route
+            path="/reports"
+            element={<ComingSoon title="Community reports" description="Read approved reports from other job seekers, or submit your own." />}
+          />
+          <Route
+            path="/history"
+            element={<ComingSoon title="Analysis history" description="Review and revisit your past analyses." />}
+          />
+          <Route
+            path="/resources"
+            element={<ComingSoon title="Safety resources" description="Tips for spotting scams and verifying employers." />}
+          />
+          <Route
+            path="/profile"
+            element={<ComingSoon title="My profile" description="Update your name and personal details." />}
+          />
+
+          {/* Staff pages: checked by role */}
+          <Route element={<ProtectedRoute roles={["moderator", "admin"]} />}>
+            <Route
+              path="/moderation"
+              element={<ComingSoon title="Moderation" description="Review community reports and their evidence." />}
+            />
+          </Route>
+          <Route element={<ProtectedRoute roles={["admin"]} />}>
+            <Route
+              path="/admin"
+              element={<ComingSoon title="Admin dashboard" description="Platform statistics, users and activity." />}
+            />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
-
-export default App;

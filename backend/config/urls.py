@@ -9,6 +9,7 @@ urlpatterns = [
     path("api/admin/", include("accounts.admin_urls")),
     path("api/analysis/", include("analysis.urls")),
     path("api/saved/", include("analysis.saved_urls")),
+    path("api/company/", include("companies.urls")),
 ]
 
 # Serve uploaded files only while developing locally

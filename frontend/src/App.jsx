@@ -3,6 +3,8 @@ import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
 import AppLayout from "./layouts/AppLayout";
 import AuthLayout from "./layouts/AuthLayout";
 import PublicLayout from "./layouts/PublicLayout";
+import AnalysisResult from "./pages/AnalysisResult";
+import AnalyzePosting from "./pages/AnalyzePosting";
 import ForgotPassword from "./pages/ForgotPassword";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -37,10 +39,8 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPlaceholder />} />
-          <Route
-            path="/analyze"
-            element={<ComingSoon title="Analyze a posting" description="Paste a job description and get a heuristic risk assessment with clear warning signs." />}
-          />
+          <Route path="/analyze" element={<AnalyzePosting />} />
+          <Route path="/analysis/:id" element={<AnalysisResult />} />
           <Route
             path="/screenshot"
             element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}

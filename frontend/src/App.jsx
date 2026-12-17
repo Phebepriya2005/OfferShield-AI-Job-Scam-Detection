@@ -11,13 +11,17 @@ import ForgotPassword from "./pages/ForgotPassword";
 import History from "./pages/History";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
+import Moderation from "./pages/Moderation";
+import ModerationReview from "./pages/ModerationReview";
 import NotFound from "./pages/NotFound";
 import { ComingSoon } from "./pages/Placeholders";
+import Profile from "./pages/Profile";
 import Register from "./pages/Register";
 import ReportDetail from "./pages/ReportDetail";
 import ReportNew from "./pages/ReportNew";
 import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
+import Resources from "./pages/Resources";
 
 export default function App() {
   return (
@@ -52,25 +56,17 @@ export default function App() {
           <Route path="/reports" element={<Reports />} />
           <Route path="/reports/new" element={<ReportNew />} />
           <Route path="/reports/:id" element={<ReportDetail />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/profile" element={<Profile />} />
           <Route
             path="/screenshot"
             element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}
           />
-          <Route
-            path="/resources"
-            element={<ComingSoon title="Safety resources" description="Tips for spotting scams and verifying employers." />}
-          />
-          <Route
-            path="/profile"
-            element={<ComingSoon title="My profile" description="Update your name and personal details." />}
-          />
 
           {/* Staff pages: checked by role */}
           <Route element={<ProtectedRoute roles={["moderator", "admin"]} />}>
-            <Route
-              path="/moderation"
-              element={<ComingSoon title="Moderation" description="Review community reports and their evidence." />}
-            />
+            <Route path="/moderation" element={<Moderation />} />
+            <Route path="/moderation/:id" element={<ModerationReview />} />
           </Route>
           <Route element={<ProtectedRoute roles={["admin"]} />}>
             <Route

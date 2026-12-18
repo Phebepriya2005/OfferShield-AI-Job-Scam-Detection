@@ -13,6 +13,7 @@ import {
   ShieldAlert,
   User,
   Users,
+  UsersRound,
   X,
 } from "lucide-react";
 import Logo from "../components/Logo";
@@ -30,7 +31,8 @@ const MAIN_ITEMS = [
 
 const STAFF_ITEMS = [
   { to: "/moderation", label: "Moderation", icon: ClipboardCheck, roles: ["moderator", "admin"] },
-  { to: "/admin", label: "Admin dashboard", icon: ShieldAlert, roles: ["admin"] },
+  { to: "/admin", label: "Admin dashboard", icon: ShieldAlert, roles: ["admin"], end: true },
+  { to: "/admin/users", label: "Users", icon: UsersRound, roles: ["admin"] },
 ];
 
 const ROLE_LABELS = {
@@ -44,6 +46,7 @@ function SidebarLink({ item, onNavigate }) {
   return (
     <NavLink
       to={item.to}
+      end={item.end}
       onClick={onNavigate}
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${

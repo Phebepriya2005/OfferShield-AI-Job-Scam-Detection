@@ -3,6 +3,8 @@ import { ProtectedRoute, PublicOnlyRoute } from "./components/RouteGuards";
 import AppLayout from "./layouts/AppLayout";
 import AuthLayout from "./layouts/AuthLayout";
 import PublicLayout from "./layouts/PublicLayout";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/AdminUsers";
 import AnalysisResult from "./pages/AnalysisResult";
 import AnalyzePosting from "./pages/AnalyzePosting";
 import CompanyChecker from "./pages/CompanyChecker";
@@ -69,10 +71,8 @@ export default function App() {
             <Route path="/moderation/:id" element={<ModerationReview />} />
           </Route>
           <Route element={<ProtectedRoute roles={["admin"]} />}>
-            <Route
-              path="/admin"
-              element={<ComingSoon title="Admin dashboard" description="Platform statistics, users and activity." />}
-            />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
         </Route>
       </Route>

@@ -62,7 +62,6 @@ const FEATURES = [
     icon: ScanText,
     title: "Screenshot analysis",
     text: "Upload a screenshot of a job ad and we will read the text and run the same checks.",
-    soon: true,
   },
   {
     icon: Sparkles,

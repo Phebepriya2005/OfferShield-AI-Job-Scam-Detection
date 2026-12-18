@@ -39,6 +39,8 @@ class AnalysisInputSerializer(serializers.Serializer):
     contact_phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
     fee_info = serializers.CharField(max_length=300, required=False, allow_blank=True)
     extra_details = serializers.CharField(max_length=5000, required=False, allow_blank=True)
+    # Where the text came from. It has no effect on the score.
+    source = serializers.ChoiceField(choices=JobAnalysis.Source.choices, required=False)
 
     def validate_application_url(self, value):
         if not value:

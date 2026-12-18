@@ -1,0 +1,1 @@
+"""OfferShield OCR: reads text from screenshots of job advertisements."""

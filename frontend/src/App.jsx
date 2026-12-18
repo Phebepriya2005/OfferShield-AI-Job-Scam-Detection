@@ -16,7 +16,6 @@ import Login from "./pages/Login";
 import Moderation from "./pages/Moderation";
 import ModerationReview from "./pages/ModerationReview";
 import NotFound from "./pages/NotFound";
-import { ComingSoon } from "./pages/Placeholders";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
 import ReportDetail from "./pages/ReportDetail";
@@ -24,6 +23,7 @@ import ReportNew from "./pages/ReportNew";
 import Reports from "./pages/Reports";
 import ResetPassword from "./pages/ResetPassword";
 import Resources from "./pages/Resources";
+import Screenshot from "./pages/Screenshot";
 
 export default function App() {
   return (
@@ -52,6 +52,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/analyze" element={<AnalyzePosting />} />
+          <Route path="/screenshot" element={<Screenshot />} />
           <Route path="/analysis/:id" element={<AnalysisResult />} />
           <Route path="/history" element={<History />} />
           <Route path="/company-checker" element={<CompanyChecker />} />
@@ -60,10 +61,6 @@ export default function App() {
           <Route path="/reports/:id" element={<ReportDetail />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/profile" element={<Profile />} />
-          <Route
-            path="/screenshot"
-            element={<ComingSoon title="Screenshot analysis" description="Upload a screenshot of a job ad and we will read the text and analyze it." />}
-          />
 
           {/* Staff pages: checked by role */}
           <Route element={<ProtectedRoute roles={["moderator", "admin"]} />}>

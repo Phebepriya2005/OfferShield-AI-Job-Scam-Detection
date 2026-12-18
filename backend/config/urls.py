@@ -13,4 +13,5 @@ urlpatterns = [
     path("api/company/", include("companies.urls")),
     path("api/reports/", include("community.urls")),
     path("api/dashboard/", include("dashboard.urls")),
+    path("api/ocr/", include("ocr_engine.urls")),
 ]

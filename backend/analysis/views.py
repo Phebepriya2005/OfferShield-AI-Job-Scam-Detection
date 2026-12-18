@@ -74,7 +74,7 @@ class AnalysisListCreateView(generics.ListCreateAPIView):
                 contact_phone=data.get("contact_phone", ""),
                 fee_info=data.get("fee_info", ""),
                 extra_details=data.get("extra_details", ""),
-                source=JobAnalysis.Source.FORM,
+                source=data.get("source", JobAnalysis.Source.FORM),
                 risk_score=result.risk_score,
                 risk_level=result.risk_level,
                 explanation=result.explanation,

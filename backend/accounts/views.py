@@ -6,6 +6,7 @@ from django.core.mail import send_mail
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -17,6 +18,14 @@ from rest_framework_simplejwt.token_blacklist.models import (
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .lockout import (
+    LOCKED_MESSAGE,
+    WINDOW_SECONDS,
+    clear_failures,
+    is_locked,
+    record_failure,
+    submitted_email,
+)
 from .models import User
 from .serializers import (
     LoginSerializer,
@@ -52,9 +61,31 @@ class RegisterView(generics.CreateAPIView):
 
 
 class LoginView(TokenObtainPairView):
-    """POST /api/auth/login/ - returns access + refresh tokens and the user."""
+    """POST /api/auth/login/ - returns access + refresh tokens and the user.
+
+    After 5 failed attempts for the same email from the same address, further
+    attempts are refused for 15 minutes (see accounts/lockout.py).
+    """
 
     serializer_class = LoginSerializer
+
+    def post(self, request, *args, **kwargs):
+        email = submitted_email(request)
+
+        if is_locked(request, email):
+            logger.warning("Login blocked by lockout")
+            response = Response({"detail": LOCKED_MESSAGE}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+            response["Retry-After"] = str(WINDOW_SECONDS)
+            return response
+
+        try:
+            response = super().post(request, *args, **kwargs)
+        except AuthenticationFailed:
+            record_failure(request, email)
+            raise
+
+        clear_failures(request, email)
+        return response
 
 
 class LogoutView(APIView):

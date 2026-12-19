@@ -38,6 +38,11 @@ class PasswordResetTests(APITestCase):
             },
         )
 
+    def login(self, password=OLD_PASSWORD):
+        return self.client.post(
+            reverse("login"), {"email": "seeker@example.com", "password": password}
+        )
+
     # --- requesting a reset ---
 
     def test_request_sends_email_with_reset_link(self):
@@ -110,23 +115,31 @@ class PasswordResetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_reset_signs_user_out_of_existing_sessions(self):
-        login = self.client.post(
-            reverse("login"),
-            {"email": "seeker@example.com", "password": OLD_PASSWORD},
-        )
+        login = self.login()
         old_refresh = login.data["refresh"]
 
+        # Logging in updates the last-login time in the database. Reset links are
+        # built partly from that time, so reload the user before making the link.
+        self.user.refresh_from_db()
         uid, token = self.make_link_parts()
-        self.confirm(uid, token)
+        self.assertEqual(self.confirm(uid, token).status_code, status.HTTP_200_OK)
 
         reuse = self.client.post(reverse("token-refresh"), {"refresh": old_refresh})
         self.assertEqual(reuse.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_logging_in_invalidates_an_unused_reset_link(self):
+        # Standard Django behaviour: a reset link stops working once the person
+        # logs in, because the link depends on the last-login time.
+        uid, token = self.make_link_parts()
+        self.assertEqual(self.login().status_code, status.HTTP_200_OK)
+
+        response = self.confirm(uid, token)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(OLD_PASSWORD))
+
     def test_user_can_log_in_with_new_password(self):
         uid, token = self.make_link_parts()
         self.confirm(uid, token)
-        response = self.client.post(
-            reverse("login"),
-            {"email": "seeker@example.com", "password": NEW_PASSWORD},
-        )
+        response = self.login(password=NEW_PASSWORD)
         self.assertEqual(response.status_code, status.HTTP_200_OK)

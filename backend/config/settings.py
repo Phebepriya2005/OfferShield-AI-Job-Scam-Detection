@@ -23,6 +23,14 @@ def env_list(name, default=""):
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def env_bool(name, default=False):
+    """Read a true/false environment variable."""
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
 # ---------------------------------------------------------------------------
 # Core
 # ---------------------------------------------------------------------------
@@ -30,9 +38,20 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY is missing. Add it to backend/.env")
 
-DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
+DEBUG = env_bool("DEBUG", False)
+
+# A weak key is only tolerated while developing
+if not DEBUG and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure")):
+    raise RuntimeError(
+        "SECRET_KEY is too weak for production. Generate one with: "
+        'python -c "import secrets; print(secrets.token_urlsafe(50))"'
+    )
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+# The address of the Django admin site. In production, set ADMIN_URL in .env to
+# something hard to guess, for example: ADMIN_URL=manage-offershield-7f3a/
+ADMIN_URL = os.getenv("ADMIN_URL", "admin/").strip("/") + "/"
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +128,22 @@ DATABASES = {
 
 
 # ---------------------------------------------------------------------------
+# Cache
+# Rate limits and login lockouts are counted in the cache. The default cache
+# lives inside one server process, which is fine for development. With several
+# server workers in production, set USE_DB_CACHE=True so they share counters
+# (then run once: python manage.py createcachetable).
+# ---------------------------------------------------------------------------
+if env_bool("USE_DB_CACHE", False):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache_table",
+        }
+    }
+
+
+# ---------------------------------------------------------------------------
 # Password validation
 # ---------------------------------------------------------------------------
 AUTH_PASSWORD_VALIDATORS = [
@@ -134,7 +169,7 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() == "true"
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "OfferShield <noreply@offershield.local>")
 
 # Base address of the React app, used to build links inside emails
@@ -181,9 +216,14 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "100/hour",
         "user": "1000/hour",
-        "analysis": "30/hour",  # used by the analysis endpoints later
+        "analysis": "30/hour",
         "password_reset": "5/hour",
     },
+    # How many trusted proxies sit in front of the server. 0 means the
+    # X-Forwarded-For header is IGNORED, so nobody can fake their address to get
+    # around rate limits. In production behind one proxy (for example a hosting
+    # platform's load balancer), set NUM_PROXIES=1 in .env.
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
 }
 
 
@@ -195,6 +235,7 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
@@ -205,6 +246,7 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 )
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 
 # ---------------------------------------------------------------------------
@@ -212,8 +254,56 @@ CORS_ALLOWED_ORIGINS = env_list(
 # ---------------------------------------------------------------------------
 MAX_UPLOAD_SIZE_MB = 5
 ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"]
-DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB request body limit
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB for the text part of a request
+DATA_UPLOAD_MAX_NUMBER_FILES = 5  # reports take 3 files; a few more get a clear message
 
 TESSERACT_CMD = os.getenv(
     "TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
+
+
+# ---------------------------------------------------------------------------
+# Security headers and production protection
+# ---------------------------------------------------------------------------
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+if not DEBUG:
+    # Everything must use HTTPS. If the site is behind a hosting platform's proxy,
+    # set BEHIND_PROXY=True so Django can see that the original request was HTTPS.
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Start with a short HSTS time while testing, then raise it (for example 31536000)
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+    SECURE_HSTS_PRELOAD = False
+    if env_bool("BEHIND_PROXY", False):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+# ---------------------------------------------------------------------------
+# Logging (to the console, which hosting platforms collect)
+# ---------------------------------------------------------------------------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "standard"},
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.getenv("LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
+}

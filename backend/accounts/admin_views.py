@@ -9,6 +9,7 @@ from rest_framework_simplejwt.token_blacklist.models import (
 )
 
 from dashboard.models import AuditLog
+from notifications.models import Notification
 
 from .models import User
 from .permissions import IsAdminRole
@@ -118,6 +119,15 @@ class AdminUserDetailView(generics.RetrieveUpdateAPIView):
                     target_id=str(target.pk),
                     metadata={"from": old_role, "to": new_role},
                     ip_address=ip_address,
+                )
+                Notification.objects.create(
+                    user=target,
+                    title="Your role was changed",
+                    message=(
+                        f"An administrator changed your role to {User.Role(new_role).label}. "
+                        "Reload the page to see your new menu."
+                    ),
+                    link="/dashboard",
                 )
 
             new_active = data.get("is_active")

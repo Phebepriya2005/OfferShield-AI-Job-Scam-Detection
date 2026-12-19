@@ -18,6 +18,8 @@ const TITLES = [
   ["/reports", "Community reports"],
   ["/reports/new", "Report a posting"],
   ["/reports/:id", "Report"],
+  ["/notifications", "Notifications"],
+  ["/feedback", "Send feedback"],
   ["/resources", "Safety resources"],
   ["/profile", "My profile"],
   ["/moderation", "Moderation"],

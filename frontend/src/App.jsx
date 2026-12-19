@@ -16,11 +16,13 @@ const AnalysisResult = lazy(() => import("./pages/AnalysisResult"));
 const AnalyzePosting = lazy(() => import("./pages/AnalyzePosting"));
 const CompanyChecker = lazy(() => import("./pages/CompanyChecker"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Feedback = lazy(() => import("./pages/Feedback"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const History = lazy(() => import("./pages/History"));
 const Moderation = lazy(() => import("./pages/Moderation"));
 const ModerationReview = lazy(() => import("./pages/ModerationReview"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Notifications = lazy(() => import("./pages/Notifications"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Register = lazy(() => import("./pages/Register"));
 const ReportDetail = lazy(() => import("./pages/ReportDetail"));
@@ -75,6 +77,8 @@ export default function App() {
             <Route path="/reports" element={page(Reports)} />
             <Route path="/reports/new" element={page(ReportNew)} />
             <Route path="/reports/:id" element={page(ReportDetail)} />
+            <Route path="/notifications" element={page(Notifications)} />
+            <Route path="/feedback" element={page(Feedback)} />
             <Route path="/resources" element={page(Resources)} />
             <Route path="/profile" element={page(Profile)} />
 

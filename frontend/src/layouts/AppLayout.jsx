@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   ScanText,
   ShieldAlert,
   User,
@@ -17,7 +18,9 @@ import {
   X,
 } from "lucide-react";
 import Logo from "../components/Logo";
+import NotificationBell from "../components/NotificationBell";
 import { useAuth } from "../hooks/useAuth";
+import { useUnreadCount } from "../hooks/useUnreadCount";
 
 const MAIN_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -90,7 +93,11 @@ function SidebarContent({ onNavigate }) {
         )}
       </nav>
 
-      <div className="border-t border-navy-800 p-3">
+      <div className="space-y-1 border-t border-navy-800 p-3">
+        <SidebarLink
+          item={{ to: "/feedback", label: "Send feedback", icon: MessageSquare }}
+          onNavigate={onNavigate}
+        />
         <SidebarLink
           item={{ to: "/profile", label: "My profile", icon: User }}
           onNavigate={onNavigate}
@@ -123,6 +130,7 @@ function SidebarContent({ onNavigate }) {
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const unreadCount = useUnreadCount();
 
   // Close the mobile menu with the Escape key
   useEffect(() => {
@@ -144,14 +152,17 @@ export default function AppLayout() {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-navy-800 bg-navy-950 px-4 py-3 lg:hidden">
         <Logo dark />
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
-          className="rounded-md p-2 text-white hover:bg-navy-800"
-        >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1">
+          <NotificationBell count={unreadCount} tone="dark" />
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            className="rounded-md p-2 text-white hover:bg-navy-800"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       {/* Mobile drawer */}
@@ -179,6 +190,10 @@ export default function AppLayout() {
 
       <main className="lg:pl-64">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          {/* Desktop: the bell sits at the top right of the content */}
+          <div className="mb-2 hidden justify-end lg:flex">
+            <NotificationBell count={unreadCount} tone="light" />
+          </div>
           <Outlet />
         </div>
       </main>

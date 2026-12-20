@@ -119,6 +119,22 @@ Returns 400 for invalid files, 422 when no readable text is found, and 503 when 
 
 New reports are always `pending`. The same user cannot report the same company and job twice. The **community view** contains only `id`, `company_name`, `job_title`, `description`, `created_at`, `has_evidence`, `source` (`"user_report"`) and a `notice` saying the report is unverified. It never includes the reporter, advertisement details, moderator notes or files.
 
+## Notifications
+
+| Method and path | Access | Description |
+|---|---|---|
+| `GET /notifications/` | User | Your notifications, newest first. Filter: `unread=true` |
+| `GET /notifications/unread-count/` | User | `{"count": 3}`, the number shown on the bell |
+| `PATCH /notifications/{id}/` | User | Mark one read or unread: `{"is_read": true}`. Nothing else can be changed |
+| `POST /notifications/mark-all-read/` | User | Mark all your unread notifications as read: `{"updated": 2}` |
+| `DELETE /notifications/{id}/` | User | Delete one (204) |
+
+You only ever see and change your own notifications. Someone else's returns 404. Notifications are created by the server (a moderator reviewing your report, an administrator changing your role), never by the API's callers. Each item contains `id`, `title`, `message`, `link` (a path inside the app, or empty), `is_read` and `created_at`.
+
+## Feedback
+
+`POST /feedback/` (User, 5 per hour; rejected requests also count). Body: `message` (10-2,000 characters, required), `category` (`general`, `bug`, `analysis` or `suggestion`; default `general`) and `rating` (1-5, optional). The sender is always the logged-in user. Response 201: `{"id", "category", "created_at"}`. Feedback is read by administrators in the Django admin site.
+
 ## Moderation (moderators and administrators)
 
 | Method and path | Description |
@@ -135,7 +151,7 @@ Rejecting or flagging needs a `review_note`. Moderators cannot review their own 
 |---|---|
 | `GET /admin/users/` | All users. Filters: `role`, `is_active=true\|false`, `q` (email or name) |
 | `GET /admin/users/{id}/` | One user |
-| `PATCH /admin/users/{id}/` | Change `role` and/or `is_active`. An administrator cannot change their own account or a superuser. Deactivating signs the person out everywhere. Every change is audited |
+| `PATCH /admin/users/{id}/` | Change `role` and/or `is_active`. An administrator cannot change their own account or a superuser. Deactivating signs the person out everywhere. A role change notifies the person. Every change is audited |
 
 ## Dashboards
 

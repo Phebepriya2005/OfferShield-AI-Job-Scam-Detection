@@ -9,7 +9,7 @@
 | `companies` | `Company`, `CompanyVerification`, the safe company checker |
 | `community` | `CommunityReport`, `ReportEvidence`, evidence validation, moderation endpoints |
 | `dashboard` | User and admin statistics, `AuditLog` |
-| `notifications` | `Notification` and `Feedback` models (notifications are created on moderation decisions) |
+| `notifications` | `Notification` and `Feedback` models, the notification inbox API (list, unread count, mark read, mark all read, delete) and the feedback endpoint |
 | `ocr_engine` | Image preparation and text extraction |
 
 Views handle HTTP only. The logic lives in plain Python modules (`rules_engine.py`, `checker.py`, `engine.py`, `evidence.py`, `lockout.py`), which keeps it easy to test.
@@ -64,6 +64,12 @@ The file type comes from the file's first bytes (PNG, JPEG or PDF), not its name
 
 A decision changes only `status` and `review_note`. Rejecting or flagging requires a reason. Moderators cannot review their own reports. Each decision writes an `AuditLog` row and, if the status changed, creates a `Notification` for the reporter.
 
+## Notifications and feedback (`notifications/`)
+
+- Notifications are created by the server only: when a moderator changes a report's status, and when an administrator changes a person's role. People can only read, mark read or unread, and delete their own. Someone else's notification returns 404.
+- The unread count is a separate lightweight endpoint, which the bell polls.
+- Feedback (`category`, `message` of 10-2000 characters, optional rating from 1 to 5) is saved with the sender. It is limited to 5 submissions per hour, and rejected requests count toward that limit. Feedback is read in the Django admin site.
+
 ## Rate limits
 
 | Scope | Limit |
@@ -74,6 +80,7 @@ A decision changes only `status` and `review_note`. Rejecting or flagging requir
 | Company checks | 20 per hour |
 | Report submissions | 10 per hour |
 | Screenshot reads | 20 per hour |
+| Feedback messages | 5 per hour |
 | Password reset requests | 5 per hour |
 | Failed logins | 5 per 15 minutes per email and address |
 
@@ -82,7 +89,9 @@ A decision changes only `status` and `review_note`. Rejecting or flagging requir
 - `services/api.js` holds the Axios client: it attaches the token, refreshes an expired token once (shared between concurrent requests), and announces a lost session.
 - `context/AuthContext.jsx` holds the login state and restores a saved session on load.
 - `components/RouteGuards.jsx` provides `ProtectedRoute` (with optional role list) and `PublicOnlyRoute`.
-- Pages are loaded on demand (code splitting) and wrapped in an error boundary.
+- `hooks/useUnreadCount.js` keeps the bell's number fresh (on load, every minute while the tab is visible, on focus, and when the inbox announces a change).
+- `utils/links.js` only allows links that are paths inside the app. Notification links, which come from the server, still go through this check.
+- Pages are loaded on demand (code splitting) and wrapped in an error boundary. A title manager keeps the browser tab title in step with the page.
 - List pages keep their filters and page number in the address bar, so the Back button and refreshes work.
 - A request key pattern ensures that a slow response never overwrites a newer one.
 

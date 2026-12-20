@@ -26,7 +26,7 @@ Fraudulent job offers frequently target freshers, using registration fees, unrea
 
 | Role | Description |
 |---|---|
-| Job Seeker | Submits postings and screenshots, views results and history, checks companies, reports suspicious ads |
+| Job Seeker | Submits postings and screenshots, views results and history, checks companies, reports suspicious ads, reads notifications and sends feedback |
 | Moderator | Reviews community reports and evidence; approves, rejects or flags them |
 | Administrator | Everything a moderator can do, plus user management and platform statistics |
 
@@ -44,7 +44,8 @@ Fraudulent job offers frequently target freshers, using registration fees, unrea
 | FR-8 | Analysis history with filters, saved analyses | Done |
 | FR-9 | Safety resources | Done |
 | FR-10 | AI-assisted explanations (optional layer) | Not implemented |
-| FR-11 | Notification inbox and feedback form | Not implemented (server-side notification creation exists) |
+| FR-11 | Notification inbox with bell icon and unread count; feedback form | Done |
+| FR-12 | Deployment to a public host | Not done (planned) |
 
 ## 6. Risk levels
 
@@ -64,8 +65,8 @@ Fraudulent job offers frequently target freshers, using registration fees, unrea
 
 ## 8. Non-functional requirements
 
-- **Security:** hashed passwords, JWT with rotating refresh tokens, role-based access, validated uploads, rate limiting, environment-based secrets. See SECURITY.md.
+- **Security:** hashed passwords, JWT with rotating refresh tokens, login lockout, role-based access, validated uploads, rate limiting, environment-based secrets. See SECURITY.md.
 - **Reliability:** the core detection runs locally without any outside service.
-- **Privacy:** analyses are private to their owner; screenshots are not stored; evidence is visible only to the uploader and moderators.
+- **Privacy:** analyses are private to their owner; screenshots are not stored; evidence is visible only to the uploader and moderators; notifications are private to their recipient.
 - **Usability:** responsive layout, labelled form fields, keyboard-friendly navigation, readable colour contrast.
 - **Maintainability:** modular apps, automated tests on both sides.

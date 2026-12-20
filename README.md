@@ -6,6 +6,8 @@ OfferShield is a full-stack web application that helps students and freshers che
 
 > **Important:** OfferShield gives *heuristic assessments*, not verdicts. A score is not a verified probability of fraud, and the app never declares a company fraudulent or genuine. Community reports are always labelled as unverified user reports.
 
+**Status:** feature-complete and tested, running locally. It is not deployed yet (see the [roadmap](#roadmap-and-known-limitations)).
+
 ## Screenshots
 
 | Landing page | Dashboard |
@@ -27,6 +29,7 @@ OfferShield is a full-stack web application that helps students and freshers che
 - Upload a screenshot of a job ad. The text is read with OCR, shown for correction, and then analyzed. Screenshots are processed in memory and never stored.
 - Check a company's website and email domain with safe technical checks (reachability, HTTPS, domain consistency). Each result is labelled *Confirmed*, *Could not be checked* or *Not verified*.
 - Report suspicious postings with up to three evidence files. Read approved community reports, clearly marked as unverified.
+- Notification inbox with a bell icon and unread badge (for example when a moderator reviews one of your reports), and a feedback form.
 - Personal dashboard with statistics and a risk-distribution chart, searchable analysis history, saved analyses, profile and a safety resources guide.
 
 **For staff**
@@ -73,7 +76,7 @@ OfferShield/
 │   ├── companies/       Company model and the safe company checker
 │   ├── community/       Reports, evidence uploads and moderation
 │   ├── dashboard/       User and admin statistics, audit log
-│   ├── notifications/   Notification and feedback models
+│   ├── notifications/   Notification inbox and feedback APIs
 │   ├── ocr_engine/      Screenshot text reading
 │   ├── requirements.txt
 │   └── .env.example
@@ -101,7 +104,7 @@ Git, Python 3.12 or newer (developed on 3.14), Node.js 22 or newer (developed on
 ### 1. Get the code
 
 ```powershell
-git clone https://github.com/Phebepriya2005/OfferShield-AI-Job-Scam-Detection
+git clone https://github.com/phebepriya2005/OfferShield-AI-Job-Scam-Detection.git
 cd OfferShield-AI-Job-Scam-Detection
 ```
 
@@ -196,7 +199,7 @@ cd frontend
 npm test
 ```
 
-The backend suite has nearly 300 tests covering authentication, permissions, the detection engine, the API endpoints, the company checker's safety rules, uploads, OCR (with a simulated reader) and moderation. The frontend suite covers the API client, route guards, forms and the main pages.
+The backend suite has more than 300 tests covering authentication, permissions, the detection engine, the API endpoints, the company checker's safety rules, uploads, OCR (with a simulated reader), moderation, notifications and feedback. The frontend suite (about 90 tests) covers the API client, route guards, forms and the main pages. The backend tests take a few minutes, because every test account's password is hashed.
 
 ## Documentation
 
@@ -211,9 +214,10 @@ The backend suite has nearly 300 tests covering authentication, permissions, the
 
 ## Roadmap and known limitations
 
+- **Not deployed yet.** The plan is a free setup: a Neon PostgreSQL database, the backend as a Docker container on Render (Tesseract needs a system install), and the frontend as a static site. Known trade-offs of free hosting: the backend sleeps when idle and takes about a minute to wake, and uploaded evidence files do not survive a restart.
 - **AI-assisted explanations** were designed (an optional layer that would add explanations while keeping the rule-based score) but are **not implemented**.
-- **Notifications and feedback:** the server creates a notification when a moderator reviews a report, and the data models exist, but there is no inbox screen or feedback form yet.
-- No email verification, two-factor login or CAPTCHA.
+- No email verification, two-factor login or CAPTCHA. Password-reset emails are only printed to the console until an email service is configured.
+- Feedback is stored and can be read in the Django admin site. There is no in-app list of feedback yet.
 - The detection is heuristic: it can miss clever scams and flag harmless postings. It is guidance, not proof.
 - See [docs/SECURITY.md](docs/SECURITY.md) for the full list of security limitations.
 

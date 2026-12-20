@@ -45,9 +45,19 @@ export const tokenStore = {
 
 export const SESSION_EXPIRED_EVENT = "offershield:session-expired";
 
+/**
+ * Free hosting puts the server to sleep when it is idle, and waking it takes
+ * about a minute. One quiet request when the app loads starts the wake-up while
+ * the visitor reads the page. Any failure is ignored on purpose.
+ */
+export function warmUpBackend() {
+  fetch(`${API_URL}/api/health/`, { cache: "no-store", credentials: "omit" }).catch(() => {});
+}
+
 const api = axios.create({
   baseURL: `${API_URL}/api`,
-  timeout: 20000,
+  // Long enough for a sleeping server to wake up on the first request
+  timeout: 45000,
 });
 
 // Attach the access token to every request
@@ -77,7 +87,7 @@ function refreshAccessToken() {
       return Promise.reject(new Error("No refresh token"));
     }
     refreshPromise = axios
-      .post(`${API_URL}/api/auth/token/refresh/`, { refresh }, { timeout: 20000 })
+      .post(`${API_URL}/api/auth/token/refresh/`, { refresh }, { timeout: 45000 })
       .then(({ data }) => {
         tokenStore.set(data.access, data.refresh);
         return data.access;

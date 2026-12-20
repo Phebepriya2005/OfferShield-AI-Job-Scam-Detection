@@ -4,7 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { warmUpBackend } from "./services/api.js";
 import "./index.css";
+
+// Start waking the server (if it is asleep) while the first page loads
+warmUpBackend();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

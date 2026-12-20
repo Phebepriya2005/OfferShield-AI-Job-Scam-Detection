@@ -11,6 +11,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .database_url import database_from_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load variables from backend/.env
@@ -48,6 +50,11 @@ if not DEBUG and (len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure
     )
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+# Render tells the app its own public address through this variable
+RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
 
 # The address of the Django admin site. In production, set ADMIN_URL in .env to
 # something hard to guess, for example: ADMIN_URL=manage-offershield-7f3a/
@@ -91,6 +98,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+if not DEBUG:
+    # WhiteNoise serves the admin site's CSS and scripts in production.
+    # It must come right after SecurityMiddleware.
+    MIDDLEWARE.insert(2, "whitenoise.middleware.WhiteNoiseMiddleware")
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -114,6 +126,8 @@ ASGI_APPLICATION = "config.asgi.application"
 
 # ---------------------------------------------------------------------------
 # Database (PostgreSQL)
+# Locally the DB_* values from .env are used. On a hosting platform, set
+# DATABASE_URL to the single connection string the database provider gives you.
 # ---------------------------------------------------------------------------
 DATABASES = {
     "default": {
@@ -126,12 +140,16 @@ DATABASES = {
     }
 }
 
+if os.getenv("DATABASE_URL"):
+    DATABASES["default"] = database_from_url(os.environ["DATABASE_URL"])
+
 
 # ---------------------------------------------------------------------------
 # Cache
 # Rate limits and login lockouts are counted in the cache. The default cache
-# lives inside one server process, which is fine for development. With several
-# server workers in production, set USE_DB_CACHE=True so they share counters
+# lives inside one server process, which is fine for development and for a
+# single-worker deployment. With several server workers in production, set
+# USE_DB_CACHE=True so they share counters
 # (then run once: python manage.py createcachetable).
 # ---------------------------------------------------------------------------
 if env_bool("USE_DB_CACHE", False):
@@ -196,6 +214,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+if not DEBUG:
+    # Compressed, cache-friendly static files, served by WhiteNoise
+    STORAGES["staticfiles"] = {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    }
+
 
 # ---------------------------------------------------------------------------
 # Django REST Framework
@@ -221,8 +249,8 @@ REST_FRAMEWORK = {
     },
     # How many trusted proxies sit in front of the server. 0 means the
     # X-Forwarded-For header is IGNORED, so nobody can fake their address to get
-    # around rate limits. In production behind one proxy (for example a hosting
-    # platform's load balancer), set NUM_PROXIES=1 in .env.
+    # around rate limits. Only raise it when you know exactly how many proxies
+    # your hosting platform puts in front of the app.
     "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
 }
 
@@ -241,12 +269,14 @@ SIMPLE_JWT = {
 
 
 # ---------------------------------------------------------------------------
-# CORS (allows the React dev server to call the API)
+# CORS (allows the React app to call the API)
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 )
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+if RENDER_HOST:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
 
 
 # ---------------------------------------------------------------------------
@@ -273,6 +303,8 @@ if not DEBUG:
     # Everything must use HTTPS. If the site is behind a hosting platform's proxy,
     # set BEHIND_PROXY=True so Django can see that the original request was HTTPS.
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    # The platform's health check must never be bounced to HTTPS
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     # Start with a short HSTS time while testing, then raise it (for example 31536000)

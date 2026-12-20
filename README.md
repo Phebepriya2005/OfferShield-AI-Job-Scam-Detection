@@ -104,7 +104,7 @@ Git, Python 3.12 or newer (developed on 3.14), Node.js 22 or newer (developed on
 ### 1. Get the code
 
 ```powershell
-git clone https://github.com/phebepriya2005/OfferShield-AI-Job-Scam-Detection.git
+git clone https://github.com/Phebepriya2005/OfferShield-AI-Job-Scam-Detection.git
 cd OfferShield-AI-Job-Scam-Detection
 ```
 

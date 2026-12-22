@@ -28,7 +28,7 @@ MAX_TEXT_LENGTH = 20000  # the same limit as a pasted job description
 OCR_TIMEOUT_SECONDS = 30
 OCR_LANGUAGE = "eng"
 MIN_WIDTH = 800  # smaller images are enlarged 2x so small print can be read
-MAX_PIXELS = 12_000_000  # larger images are scaled down
+MAX_PIXELS = 4_000_000  # larger images are scaled down (kept small for free hosting)
 LOW_CONFIDENCE = 60
 SHORT_TEXT_LENGTH = 20
 

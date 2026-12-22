@@ -39,6 +39,7 @@ and, just as importantly, what it does not do yet.
   an SMTP service.
 - **Feedback is free text from logged-in users.** It is only read in the Django
   admin site, which escapes it, and it is never shown to other users.
+**On free hosting all visitors share one rate-limit address, uploaded evidence files are discarded on restart, and password-reset emails are not delivered.**
 
 ## Before deploying
 

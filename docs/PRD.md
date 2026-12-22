@@ -45,7 +45,7 @@ Fraudulent job offers frequently target freshers, using registration fees, unrea
 | FR-9 | Safety resources | Done |
 | FR-10 | AI-assisted explanations (optional layer) | Not implemented |
 | FR-11 | Notification inbox with bell icon and unread count; feedback form | Done |
-| FR-12 | Deployment to a public host | Not done (planned) |
+| FR-12 | Deployment to a public host | Done (free hosting) |
 
 ## 6. Risk levels
 

@@ -6,7 +6,13 @@ OfferShield is a full-stack web application that helps students and freshers che
 
 > **Important:** OfferShield gives *heuristic assessments*, not verdicts. A score is not a verified probability of fraud, and the app never declares a company fraudulent or genuine. Community reports are always labelled as unverified user reports.
 
-**Status:** feature-complete and tested, running locally. It is not deployed yet (see the [roadmap](#roadmap-and-known-limitations)).
+## Live demo
+
+**https://offershield-1ita.onrender.com**
+
+Create your own account on the Register page (no email verification), or use the demo account: `demo.seeker@example.com` / `YOUR-DEMO-PASSWORD`.
+
+The demo runs on free hosting. If nobody has used it for a while, the first visit can take about a minute while the server wakes up. Please be patient, and it is fast after that. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Screenshots
 
@@ -47,17 +53,18 @@ Postings and OCR text are treated as untrusted data: they are only matched again
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, Vite, Tailwind CSS 3, React Router, Axios, Recharts, Lucide icons |
-| Backend | Python, Django 6, Django REST Framework, Simple JWT, django-cors-headers |
+| Backend | Python, Django 6, Django REST Framework, Simple JWT, django-cors-headers, Gunicorn, WhiteNoise |
 | Database | PostgreSQL |
 | OCR | Tesseract with pytesseract and Pillow |
 | Testing | Django test framework (backend), Vitest and React Testing Library (frontend) |
+| Hosting | Neon (PostgreSQL), Render (Docker backend and static frontend), all on free plans |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser["React app (Vite)"] -- "HTTPS + JWT" --> API["Django REST API"]
-    API --> DB[("PostgreSQL")]
+    Browser["React app (Render static site)"] -- "HTTPS + JWT" --> API["Django REST API (Docker on Render)"]
+    API --> DB[("PostgreSQL (Neon)")]
     API --> Rules["Rule-based detection engine"]
     API --> OCR["OCR (Tesseract)"]
     API --> Checker["Company checker (SSRF-safe)"]
@@ -70,7 +77,7 @@ More detail in [docs/HLD.md](docs/HLD.md).
 ```
 OfferShield/
 ├── backend/
-│   ├── config/          Django settings and URL routing
+│   ├── config/          Django settings, URL routing, health check
 │   ├── accounts/        Users, roles, JWT auth, password reset, login lockout
 │   ├── analysis/        Detection engine, analysis and saved-analysis APIs
 │   ├── companies/       Company model and the safe company checker
@@ -78,6 +85,7 @@ OfferShield/
 │   ├── dashboard/       User and admin statistics, audit log
 │   ├── notifications/   Notification inbox and feedback APIs
 │   ├── ocr_engine/      Screenshot text reading
+│   ├── Dockerfile       Production image (installs Tesseract, runs Gunicorn)
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
@@ -90,12 +98,12 @@ OfferShield/
 │       ├── services/    API calls
 │       ├── test/        Test helpers
 │       └── utils/
-├── docs/                PRD, HLD, LLD, database, API and security documents
+├── docs/                PRD, HLD, LLD, database, API, security and deployment documents
 ├── push.ps1             Helper script: commit and push safely
 └── README.md
 ```
 
-## Getting started (Windows)
+## Getting started locally (Windows)
 
 ### Prerequisites
 
@@ -166,11 +174,7 @@ Open `http://localhost:5173`.
 
 ### Roles and test accounts
 
-Everyone who registers is a **Job Seeker**. The account made with `createsuperuser` is an **Administrator**. To make a **Moderator**, either change a user's role on the admin **Users** page, or run (in `backend`, with the virtual environment active):
-
-```powershell
-python manage.py shell -c "from accounts.models import User; User.objects.create_user(email='mod@example.com', password='choose-a-strong-password', role='moderator')"
-```
+Everyone who registers is a **Job Seeker**. The account made with `createsuperuser` is an **Administrator**. To make a **Moderator**, change a user's role on the admin **Users** page.
 
 ### Configuration
 
@@ -179,13 +183,13 @@ python manage.py shell -c "from accounts.models import User; User.objects.create
 | `SECRET_KEY` | Django secret key (50+ characters) |
 | `DEBUG` | `True` for development only |
 | `ALLOWED_HOSTS` | Host names the server accepts |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection (or one `DATABASE_URL` in production) |
 | `CORS_ALLOWED_ORIGINS` | Frontend address(es) allowed to call the API |
 | `FRONTEND_URL` | Used to build password-reset links in emails |
 | `TESSERACT_CMD` | Path to `tesseract.exe` |
 | `VITE_API_URL` (frontend `.env`) | Address of the backend |
 
-Production-only variables are listed in `backend/.env.example`. In development, password-reset emails are printed in the backend terminal.
+Production-only variables are listed in `backend/.env.example` and explained in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In development, password-reset emails are printed in the backend terminal.
 
 ## Running the tests
 
@@ -199,7 +203,7 @@ cd frontend
 npm test
 ```
 
-The backend suite has more than 300 tests covering authentication, permissions, the detection engine, the API endpoints, the company checker's safety rules, uploads, OCR (with a simulated reader), moderation, notifications and feedback. The frontend suite (about 90 tests) covers the API client, route guards, forms and the main pages. The backend tests take a few minutes, because every test account's password is hashed.
+The backend suite has more than 340 tests covering authentication, permissions, the detection engine, the API endpoints, the company checker's safety rules, uploads, OCR (with a simulated reader), moderation, notifications and feedback. The frontend suite (about 90 tests) covers the API client, route guards, forms and the main pages. The backend tests take a few minutes, because every test account's password is hashed.
 
 ## Documentation
 
@@ -211,12 +215,13 @@ The backend suite has more than 300 tests covering authentication, permissions, 
 | [docs/DATABASE.md](docs/DATABASE.md) | Tables, relationships and rules |
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Every endpoint, with examples |
 | [docs/SECURITY.md](docs/SECURITY.md) | Protections in place and known limitations |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | How the live demo is hosted, and its limits |
 
 ## Roadmap and known limitations
 
-- **Not deployed yet.** The plan is a free setup: a Neon PostgreSQL database, the backend as a Docker container on Render (Tesseract needs a system install), and the frontend as a static site. Known trade-offs of free hosting: the backend sleeps when idle and takes about a minute to wake, and uploaded evidence files do not survive a restart.
 - **AI-assisted explanations** were designed (an optional layer that would add explanations while keeping the rule-based score) but are **not implemented**.
-- No email verification, two-factor login or CAPTCHA. Password-reset emails are only printed to the console until an email service is configured.
+- **Free hosting trade-offs:** the server sleeps when idle (about a minute to wake), report evidence files do not survive a server restart, screenshot reading is slow on the free CPU, and all visitors share one rate-limit address.
+- No email verification, two-factor login or CAPTCHA. Password-reset emails are not delivered until an email service is configured.
 - Feedback is stored and can be read in the Django admin site. There is no in-app list of feedback yet.
 - The detection is heuristic: it can miss clever scams and flag harmless postings. It is guidance, not proof.
 - See [docs/SECURITY.md](docs/SECURITY.md) for the full list of security limitations.

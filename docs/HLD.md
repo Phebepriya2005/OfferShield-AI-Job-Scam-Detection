@@ -60,4 +60,4 @@ The server creates a notification when a moderator reviews a report and when an 
 
 ## Deployment overview
 
-OfferShield is **not deployed yet**. The intended shape is a static frontend, the backend as a Docker container (Tesseract is a system program and needs an image that installs it) running a production WSGI server behind HTTPS, and a managed PostgreSQL database, with all secrets supplied as environment variables. Production settings (HTTPS redirect, secure cookies, HSTS, trusted-proxy handling, shared rate-limit counters) already exist in the settings file and are described in SECURITY.md.
+**"OfferShield is deployed on free hosting (see DEPLOYMENT.md)"**. The intended shape is a static frontend, the backend as a Docker container (Tesseract is a system program and needs an image that installs it) running a production WSGI server behind HTTPS, and a managed PostgreSQL database, with all secrets supplied as environment variables. Production settings (HTTPS redirect, secure cookies, HSTS, trusted-proxy handling, shared rate-limit counters) already exist in the settings file and are described in SECURITY.md.
